@@ -6,20 +6,33 @@ const revealElements = document.querySelectorAll(".reveal");
 const sections = document.querySelectorAll("main section[id]");
 const cursorGlow = document.querySelector(".cursor-glow");
 
-menuButton.addEventListener("click", () => {
-  const isOpen = nav.classList.toggle("open");
+function setMenuOpen(isOpen) {
+  nav.classList.toggle("open", isOpen);
   menuButton.classList.toggle("active", isOpen);
   menuButton.setAttribute("aria-expanded", String(isOpen));
+  menuButton.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
   document.body.classList.toggle("menu-open", isOpen);
+}
+
+menuButton.addEventListener("click", () => {
+  setMenuOpen(!nav.classList.contains("open"));
 });
 
 navLinks.forEach((link) => {
-  link.addEventListener("click", () => {
-    nav.classList.remove("open");
-    menuButton.classList.remove("active");
-    menuButton.setAttribute("aria-expanded", "false");
-    document.body.classList.remove("menu-open");
-  });
+  link.addEventListener("click", () => setMenuOpen(false));
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && nav.classList.contains("open")) {
+    event.preventDefault();
+    setMenuOpen(false);
+    menuButton.focus();
+  }
+});
+
+// Keep the scroll lock in sync with the mobile breakpoint in style.css.
+window.matchMedia("(max-width: 760px)").addEventListener("change", (event) => {
+  if (!event.matches) setMenuOpen(false);
 });
 
 window.addEventListener("scroll", () => {
